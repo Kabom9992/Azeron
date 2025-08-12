@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gəlir Saytı - Qeydiyyatlı</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; padding: 0;
+    background: #4b342f; /* tünd qəhvəyi */
+    color: #f0e6dc;
+    user-select: none;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* Hamburger menu button */
+  #menuBtn {
+    position: fixed;
+    top: 15px; left: 15px;
+    width: 35px; height: 30px;
+    cursor: pointer;
+    z-index: 1001;
+  }
+  .bar {
+    height: 5px;
+    background-color: #f0e6dc;
+    margin: 6px 0;
+    border-radius: 3px;
+  }
+
+  /* Menu container */
+  #menu {
+    position: fixed;
+    top: 0; left: 0;
+    width: 240px;
+    background: #3a2723;
+    color: #f0e6dc;
+    height: 100vh;
+    padding-top: 70px;
+    box-sizing: border-box;
+    transform: translateX(-250px);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  #menu.open {
+    transform: translateX(0);
+  }
+  #menu button {
+    width: 100%;
+    background: none;
+    border: none;
+    color: #f0e6dc;
+    padding: 22px 30px;
+    text-align: left;
+    cursor: pointer;
+    border-bottom: 1px solid #5a433d;
+    transition: background-color 0.25s ease;
+  }
+  #menu button:hover {
+    background-color: #5a433d;
+  }
+
+  /* Main content container */
+  #content {
+    max-width: 440px;
+    width: 90%;
+    margin: 100px auto 40px;
+    background: #563f39;
+    padding: 30px 35px;
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgb(0 0 0 / 0.35);
+    text-align: center;
+    user-select: text;
+  }
+
+  /* Blue and green info boxes as big buttons */
+  #incomeAmount, #incomeRate {
+    border-radius: 20px;
+    font-weight: 900;
+    margin-bottom: 20px;
+    user-select: text;
+    box-shadow: 0 0 12px rgb(255 255 255 / 0.3);
+  }
+  #incomeAmount {
+    background: #1e88e5; /* canlı mavi */
+    color: #e0f2f9;
+    font-size: 42px;
+    padding: 24px 0;
+  }
+  #incomeRate {
+    background: #43a047; /* canlı yaşıl */
+    color: #dff0d8;
+    font-size: 28px;
+    padding: 18px 0;
+  }
+
+  /* Boost container */
+  #boosts {
+    margin-top: 40px;
+    text-align: center;
+  }
+  #boosts h3 {
+    margin-bottom: 18px;
+    font-weight: 900;
+    font-size: 26px;
+    color: #f0e6dc;
+    border-bottom: 3px solid #1e88e5;
+    padding-bottom: 8px;
+  }
+  #boosts button {
+    background: #ff6f00;
+    border: none;
+    padding: 18px 28px;
+    color: white;
+    font-weight: 900;
+    font-size: 24px;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgb(255 111 0 / 0.6);
+    transition: background-color 0.3s ease;
+  }
+  #boosts button:hover:not(:disabled) {
+    background-color: #e65a00;
+    box-shadow: 0 8px 18px rgb(230 90 0 / 0.8);
+  }
+  #boosts button:disabled {
+    background-color: #b3b3b3;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Message */
+  #message {
+    margin-top: 28px;
+    font-size: 20px;
+    min-height: 28px;
+    font-weight: 700;
+  }
+
+  /* M10 logo modal */
+  #m10Modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  }
+  #m10Modal .modal-content {
+    background: #3a2723;
+    padding: 30px 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 320px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.6);
+    color: #f0e6dc;
+    font-weight: 800;
+  }
+  #m10Modal img {
+    width: 140px;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 6px #ffb800);
+  }
+  #m10Modal button {
+    margin-top: 18px;
+    padding: 14px 28px;
+    background: #1e88e5;
+    border: none;
+    color: white;
+    font-size: 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background-color 0.3s ease;
+  }
+  #m10Modal button:hover {
+    background-color: #1565c0;
+  }
+
+  /* Registration container */
+  #registration {
+    margin-top: 160px;
+    background: #563f39;
+    padding: 40px 50px;
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgb(0 0 0 / 0.5);
+    max-width: 420px;
+  }
+  #registration h2 {
+    color: #f0e6dc;
+    margin-bottom: 24px;
+    font-weight: 900;
+    font-size: 32px;
+    user-select: none;
+  }
+  #registration input[type="text"] {
+    width: 100%;
+    padding: 18px 20px;
+    font-size: 24px;
+    border-radius: 14px;
+    border: none;
+    box-sizing: border-box;
+    margin-bottom: 26px;
+    font-weight: 700;
+  }
+  #registration button {
+    width: 100%;
+    padding: 18px 0;
+    font-size: 26px;
+    font-weight: 900;
+    color: white;
+    background: #43a047;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgb(67 160 71 / 0.7);
+    transition: background-color 0.3s ease;
+  }
+  #registration button:hover {
+    background: #388e3c;
+  }
+  #registration p {
+    color: #e53935;
+    font-weight: 700;
+    font-size: 18px;
+    min-height: 22px;
+    margin-top: -16px;
+    margin-bottom: 8px;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    #content, #registration {
+      padding: 20px 25px;
+      margin-top: 70px;
+      max-width: 95%;
+    }
+    #menu {
+      width: 200px;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Hamburger menu button -->
+<div id="menuBtn" title="Menyu">
+  <div class="bar"></div>
+  <div class="bar"></div>
+  <div class="bar"></div>
+</div>
+
+<!-- Side menu -->
+<div id="menu">
+  <button id="withdrawBtn">Pulu çıxar</button>
+  <button id="depositBtn">Pul yatır</button>
+  <button id="mainMenuBtn">Ana menyu</button>
+  <button id="eventsBtn">Tədbirlər</button>
+</div>
+
+<!-- Main content -->
+<div id="content" style="display:none;"></div>
+
+<!-- Message -->
+<div id="message"></div>
+
+<!-- Registration -->
+<div id="registration">
+  <h2>Xoş gəldiniz!</h2>
+  <input type="text" id="username" placeholder="Adınızı yazın..." autocomplete="off" />
+  <p id="regError"></p>
+  <button id="registerBtn">Qeydiyyatdan keç</button>
+</div>
+
+<!-- M10 logo modal -->
+<div id="m10Modal">
+  <div class="modal-content">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsRp-4NZYkkGBCtffKafxw8pwCPX3eO4CbxyCHescbE-P9qHd-JSheITE&s" alt="M10 Logo" />
+    <p>Çıxarış üçün məbləğ ən az 100 manat olmalıdır!</p>
+    <button id="closeModal">Bağla</button>
+  </div>
+</div>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const menu = document.getElementById('menu');
+  const content = document.getElementById('content');
+  const message = document.getElementById('message');
+  const m10Modal = document.getElementById('m10Modal');
+  const closeModalBtn = document.getElementById('closeModal');
+
+  const withdrawBtn = document.getElementById('withdrawBtn');
+  const depositBtn = document.getElementById('depositBtn');
+  const mainMenuBtn = document.getElementById('mainMenuBtn');
+  const eventsBtn = document.getElementById('eventsBtn');
+
+  const registrationDiv = document.getElementById('registration');
+  const usernameInput = document.getElementById('username');
+  const registerBtn = document.getElementById('registerBtn');
+  const regError = document.getElementById('regError');
+
+  // LocalStorage keys
+  const LS_MONEY = 'income_amount';
+  const LS_RATE = 'income_rate';
+  const LS_BOOSTS = 'boosts_level';
+  const LS_USERNAME = 'username';
+
+  // Initial/default values
+  let money = parseFloat(localStorage.getItem(LS_MONEY)) || 0.12;
+  let rate = parseFloat(localStorage.getItem(LS_RATE)) || 0.0001;
+  let boostsLevel = parseInt(localStorage.getItem(LS_BOOSTS)) || 0;
+
+  const baseRate = 0.0001;
+  const boostCost = 1.00;
+  const boostIncrease = 0.0002;
+
+  let lastUpdate = Date.now();
+
+  // Check if user is registered
+  function checkRegistration() {
+    const user = localStorage.getItem(LS_USERNAME);
+    if (user && user.trim().length >= 1) {
+      registrationDiv.style.display = 'none';
+      content.style.display = 'block';
+      showMainMenu();
+    } else {
+      registrationDiv.style.display = 'block';
+      content.style.display = 'none';
+    }
+  }
+
+  // Registration handler
+  registerBtn.addEventListener('click', () => {
+    const val = usernameInput.value.trim();
+    if (val.length < 1) {
+      regError.textContent = "Zəhmət olmasa, adınızı yazın.";
+      return;
+    }
+    regError.textContent = '';
+    localStorage.setItem(LS_USERNAME, val);
+    checkRegistration();
+    message.style.color = '#43a047';
+    message.textContent = `Salam, ${val}! Sayta xoş gəlmisiniz.`;
+  });
+
+  // Hamburger menu toggle
+  menuBtn.addEventListener('click', () => {
+    menu.classList.toggle('open');
+    message.textContent = '';
+  });
+
+  function showMainMenu() {
+    message.textContent = '';
+    content.innerHTML = `
+      <div id="incomeAmount" title="Gəlir miqdarı">${money.toFixed(5)} AZN</div>
+      <div id="incomeRate" title="Gəlir sürəti">Gəlir sürəti: ${rate.toFixed(6)} / san</div>
+      <div id="boosts">
+        <h3>Boostlar</h3>
+        <button id="buyBoostBtn" ${money < boostCost ? 'disabled' : ''}>
+          Boost: ${boostCost.toFixed(2)} manat - gəliri ${boostIncrease.toFixed(6)} manat/san artırır
+        </button>
+      </div>
+    `;
+
+    document.getElementById('buyBoostBtn').addEventListener('click', buyBoost);
+  }
+
+  function buyBoost() {
+    if (money >= boostCost) {
+      money -= boostCost;
+      boostsLevel++;
+      rate = baseRate + boostsLevel * boostIncrease;
+      saveState();
+      showMainMenu();
+      message.style.color = '#43a047';
+      message.textContent = `Boost alındı! Yeni gəlir sürəti: ${rate.toFixed(6)} / san`;
+    } else {
+      message.style.color = '#e53935';
+      message.textContent = 'Boost almaq üçün kifayət qədər pul yoxdur.';
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(LS_MONEY, money);
+    localStorage.setItem(LS_RATE, rate);
+    localStorage.setItem(LS_BOOSTS, boostsLevel);
+  }
+
+  function updateIncome() {
+    const now = Date.now();
+    const deltaSeconds = (now - lastUpdate) / 1000;
+    lastUpdate = now;
+    money += rate * deltaSeconds;
+    saveState();
+
+    if (content.querySelector('#incomeAmount') && content.querySelector('#incomeRate')) {
+      content.querySelector('#incomeAmount').textContent = `${money.toFixed(5)} AZN`;
+      content.querySelector('#incomeRate').textContent = `Gəlir sürəti: ${rate.toFixed(6)} / san`;
+      const buyBoostBtn = content.querySelector('#buyBoostBtn');
+      if (buyBoostBtn) {
+        buyBoostBtn.disabled = money < boostCost;
+      }
+    }
+  }
+
+  function showSoon() {
+    message.style.color = '#1e88e5';
+    message.textContent = 'Tezliklə...';
+  }
+
+  function showWithdraw() {
+    if (money < 100) {
+      m10Modal.style.display = 'flex';
+    } else {
+      message.style.color = '#43a047';
+      message.textContent = 'Pul çıxarışınız uğurla tamamlandı!';
+      money = 0;
+      saveState();
+      showMainMenu();
+    }
+  }
+
+  withdrawBtn.addEventListener('click', () => {
+    message.textContent = '';
+    showWithdraw();
+    menu.classList.remove('open');
+  });
+
+  depositBtn.addEventListener('click', () => {
+    message.textContent = '';
+    showSoon();
+    menu.classList.remove('open');
+  });
+
+  mainMenuBtn.addEventListener('click', () => {
+    showMainMenu();
+    menu.classList.remove('open');
+  });
+
+  eventsBtn.addEventListener('click', () => {
+    message.textContent = '';
+    content.innerHTML = `<p style="font-size: 22px; color: #d7ccc8; margin-top: 50px;">Hələ tədbir yoxdur.</p>`;
+    menu.classList.remove('open');
+  });
+
+  closeModalBtn.addEventListener('click', () => {
+    m10Modal.style.display = 'none';
+  });
+
+  // Initialization
+  function init() {
+    lastUpdate = Date.now();
+    checkRegistration();
+    setInterval(updateIncome, 1000);
+  }
+
+  init();
+
+</script>
+</body>
+    </html>
